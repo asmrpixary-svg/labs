@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COS - ŞİRKET İŞLETİM SİSTEMİ</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="border-b border-slate-800 bg-slate-900/50 backdrop-blur px-6 py-4 flex justify-between items-center sticky top-0 z-50">
+        <div class="flex items-center space-x-3">
+            <div class="p-2 bg-indigo-600 rounded-lg text-white animate-pulse">
+                <i class="fa-solid fa-microchip text-xl"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-extrabold tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-sky-400 to-emerald-400">COS - ŞİRKET İŞLETİM SİSTEMİ</h1>
+                <p class="text-xs text-slate-400">Kural Tabanlı, Olay Güdümlü Ana Kontrol Merkezi</p>
+            </div>
+        </div>
+        <div class="flex items-center space-x-4">
+            <div id="ws-status" class="flex items-center space-x-2 px-3 py-1.5 bg-slate-800 rounded-full border border-slate-700">
+                <span class="relative flex h-3.5 w-3.5">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                    <span id="ws-indicator" class="relative inline-flex rounded-full h-3.5 w-3.5 bg-red-500"></span>
+                </span>
+                <span id="ws-text" class="text-xs font-semibold text-slate-300">Bağlantı Yok</span>
+            </div>
+            <div class="text-slate-400 text-sm">
+                <span id="live-time" class="font-mono"></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="p-6 flex flex-col space-y-6 flex-1">
+
+        <!-- TOP ROW: Recent Live Trades and Live Performance Chart (User requested this at the very top!) -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- Son Canlı İşlemler (Recent Live Trades) - Spans 2 cols -->
+            <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg flex flex-col min-h-[350px]">
+                <h3 class="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4"><i class="fa-solid fa-arrow-trend-up mr-2 text-emerald-400"></i>SON CANLI İŞLEMLER (VADELİ / FUTURES SİNYAL ALGORİTMALARI)</h3>
+                <div class="flex-1 overflow-y-auto pr-1">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="text-xs text-slate-500 uppercase font-extrabold border-b border-slate-800">
+                                <th class="pb-2">ID</th>
+                                <th class="pb-2">SEMBOL</th>
+                                <th class="pb-2">YÖN</th>
+                                <th class="pb-2">TÜR</th>
+                                <th class="pb-2">GİRİŞ</th>
+                                <th class="pb-2">ÇIKIŞ</th>
+                                <th class="pb-2">MİKTAR (USDT)</th>
+                                <th class="pb-2">KAR VE ZARAR</th>
+                                <th class="pb-2">DURUM</th>
+                            </tr>
+                        </thead>
+                        <tbody id="trades-table" class="text-xs font-mono divide-y divide-slate-800/50">
+                            <!-- Dynamic -->
+                            <tr>
+                                <td colspan="9" class="py-4 text-center text-slate-500">Henüz gerçekleşmiş bir işlem bulunmuyor.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Canlı Performans Tablosu (Live Performance Chart) - Spans 1 col -->
+            <div class="lg:col-span-1 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg flex flex-col min-h-[350px]">
+                <h3 class="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4"><i class="fa-solid fa-chart-line mr-2 text-indigo-400"></i>CANLI PERFORMANS TABLOSU</h3>
+                <div class="relative w-full flex-1 min-h-[220px]">
+                    <canvas id="performanceChart"></canvas>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- BOTTOM ROW: Portfolio, Active Departments, Console, and Strategies -->
+        <div class="grid grid-cols-1 xl:grid-cols-4 gap-6">
+
+            <!-- Left Panel: Portfolio & Active Departments -->
+            <div class="xl:col-span-1 flex flex-col space-y-6">
+                <!-- Portfolio Card -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-6 opacity-10">
+                        <i class="fa-solid fa-wallet text-7xl text-indigo-400"></i>
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4">CÜZDAN DEĞERİ</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <span class="text-xs text-slate-400">USDT Bakiyesi</span>
+                            <div class="text-3xl font-black text-slate-50 font-mono tracking-tight" id="usdt-balance">$100.00</div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 pt-2 border-t border-slate-800">
+                            <div>
+                                <span class="text-xs text-slate-400">Ayrılan (İşlemde)</span>
+                                <div class="text-base font-bold text-amber-400 font-mono" id="usdt-allocated">$0.00</div>
+                            </div>
+                            <div>
+                                <span class="text-xs text-slate-400">Serbest Marjin</span>
+                                <div class="text-base font-bold text-emerald-400 font-mono" id="usdt-free">$100.00</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Departments Status Card -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg flex-1 flex flex-col">
+                    <h3 class="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4"><i class="fa-solid fa-network-wired mr-2 text-indigo-400"></i>AKTİF DEPARTMANLAR</h3>
+                    <div id="departments-list" class="space-y-3 flex-1 overflow-y-auto max-h-[300px] pr-1">
+                        <!-- Dynamic -->
+                        <div class="flex items-center justify-between p-2.5 bg-slate-950/40 rounded-xl border border-slate-800/60 animate-pulse">
+                            <span class="text-sm font-semibold text-slate-400">Yükleniyor...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center Panel: Live Event Bus Console -->
+            <div class="xl:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg flex flex-col min-h-[400px]">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-sm font-bold text-slate-400 uppercase tracking-widest"><i class="fa-solid fa-terminal mr-2 text-indigo-400"></i>CANLI EVENT BUS AKIŞI</h3>
+                    <div class="flex space-x-2">
+                        <button onclick="clearLogs()" class="text-xs px-2.5 py-1 bg-slate-800 hover:bg-slate-700 rounded border border-slate-700 transition">Temizle</button>
+                    </div>
+                </div>
+                <!-- Console -->
+                <div id="logs-console" class="flex-1 bg-slate-950 rounded-xl p-4 font-mono text-xs overflow-y-auto h-[320px] border border-slate-800 space-y-2 select-text">
+                    <div class="text-slate-500">[SYSTEM] Sistem başlatıldı. Canlı veri ve WebSocket bekleniyor...</div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Active Rule-Based Strategies -->
+            <div class="xl:col-span-1 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg flex flex-col min-h-[400px]">
+                <h3 class="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4"><i class="fa-solid fa-brain mr-2 text-indigo-400"></i>AKTİF STRATEJİLER</h3>
+                <div id="strategies-list" class="space-y-3 flex-1 overflow-y-auto max-h-[350px]">
+                    <!-- Dynamic -->
+                    <div class="p-3 bg-slate-950/40 rounded-xl border border-slate-800/60">
+                        <div class="text-xs text-slate-500">Yükleniyor...</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800 py-3 px-6 bg-slate-950/80 text-center text-xs text-slate-500">
+        Şirket İşletim Sistemi (COS) &bull; Canlı Binance ABD REST API Fiyat Akışları ve Futures Entegrasyonu ile Güçlendirilmiştir.
+    </footer>
+
+    <!-- Dashboard JavaScript logic -->
+    <script>
+        // Update Live Time
+        setInterval(() => {
+            const now = new Date();
+            document.getElementById('live-time').innerText = now.toISOString().replace('T', ' ').substring(0, 19) + ' UTC';
+        }, 1000);
+
+        // Clear log console
+        function clearLogs() {
+            document.getElementById('logs-console').innerHTML = '';
+        }
+
+        const deptColors = {
+            "Market_Dept": "text-sky-400",
+            "Technical_Dept": "text-indigo-400",
+            "Strategy_Dept": "text-purple-400",
+            "Risk_Dept": "text-amber-400",
+            "Trade_Dept": "text-emerald-400",
+            "Portfolio_Dept": "text-teal-400",
+            "Learning_Dept": "text-pink-400",
+            "Report_Dept": "text-violet-400",
+            "News_Dept": "text-cyan-400",
+            "Monitoring_Dept": "text-blue-400",
+            "Security_Dept": "text-red-400",
+            "Scheduler_Dept": "text-orange-400",
+            "EmergencyStop_Dept": "text-rose-500"
+        };
+
+        function appendLiveLog(log) {
+            const consoleEl = document.getElementById('logs-console');
+            const logDiv = document.createElement('div');
+            logDiv.className = "py-1 border-b border-slate-900 flex space-x-2 leading-relaxed animate-fadeIn";
+
+            const ts = `<span class="text-slate-500 font-mono">[${log.timestamp ? log.timestamp.substring(11, 19) : ''}]</span>`;
+            const levelColor = log.level === "ERROR" ? "text-red-500 font-extrabold" : (log.level === "WARNING" ? "text-amber-500 font-semibold" : "text-emerald-500");
+            const level = `<span class="${levelColor}">[${log.level || 'INFO'}]</span>`;
+
+            const deptColor = deptColors[log.department] || "text-slate-300";
+            const dept = `<span class="${deptColor} font-bold">[${log.department || 'SYSTEM'}]</span>`;
+
+            const msg = `<span class="text-slate-300 break-all">${log.message}</span>`;
+
+            logDiv.innerHTML = `${ts} ${level} ${dept} ${msg}`;
+
+            // Prepend log so the most recent/latest log is always at the top!
+            consoleEl.prepend(logDiv);
+
+            // Limit log console size to latest 300 logs for memory performance
+            if (consoleEl.children.length > 300) {
+                consoleEl.removeChild(consoleEl.lastChild);
+            }
+        }
+
+        async function loadStaticData() {
+            try {
+                // Fetch Departments
+                const deptRes = await fetch('/api/departments');
+                const depts = await deptRes.json();
+                const deptsList = document.getElementById('departments-list');
+                deptsList.innerHTML = '';
+                depts.forEach(dept => {
+                    const statusDot = dept.is_running
+                        ? '<span class="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse"></span>'
+                        : '<span class="h-2.5 w-2.5 rounded-full bg-red-500"></span>';
+                    const statusText = dept.is_running
+                        ? '<span class="text-xs text-emerald-400 font-bold uppercase">AÇIK</span>'
+                        : '<span class="text-xs text-red-400 font-bold uppercase">KAPALI</span>';
+
+                    const colorClass = deptColors[dept.name] || "text-slate-200";
+
+                    deptsList.innerHTML += `
+                        <div class="flex items-center justify-between p-2.5 bg-slate-950/40 rounded-xl border border-slate-800/60 hover:bg-slate-900 transition duration-150">
+                            <div class="flex items-center space-x-2.5">
+                                ${statusDot}
+                                <span class="text-sm font-bold ${colorClass}">${dept.name}</span>
+                            </div>
+                            ${statusText}
+                        </div>
+                    `;
+                });
+
+                // Fetch Portfolio
+                const portRes = await fetch('/api/portfolio');
+                const ports = await portRes.json();
+                const usdtPort = ports.find(p => p.asset === 'USDT');
+                if (usdtPort) {
+                    const balance = usdtPort.balance;
+                    const allocated = usdtPort.allocated;
+                    const free = balance - allocated;
+                    document.getElementById('usdt-balance').innerText = `$${balance.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+                    document.getElementById('usdt-allocated').innerText = `$${allocated.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+                    document.getElementById('usdt-free').innerText = `$${free.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+                }
+
+                // Fetch Trades
+                const tradesRes = await fetch('/api/trades');
+                const trades = await tradesRes.json();
+                const tradesTable = document.getElementById('trades-table');
+                tradesTable.innerHTML = '';
+                if (trades && trades.length > 0) {
+                    trades.forEach(t => {
+                        const pnlColor = t.pnl > 0 ? 'text-emerald-400' : (t.pnl < 0 ? 'text-red-400' : 'text-slate-400');
+                        const statusClass = t.status === 'CLOSED' ? 'bg-slate-800 text-slate-400' : 'bg-emerald-500/20 text-emerald-400 animate-pulse';
+                        const statusTrText = t.status === 'CLOSED' ? 'KAPALI' : 'AÇIK';
+                        const dirText = t.direction === 'BUY' ? 'AL' : (t.direction === 'SELL' ? 'SAT' : t.direction);
+                        const dirClass = t.direction === 'BUY' ? 'text-emerald-400' : 'text-red-400';
+
+                        tradesTable.innerHTML += `
+                            <tr class="hover:bg-slate-900/30 transition">
+                                <td class="py-2.5 text-slate-400">#${t.id}</td>
+                                <td class="py-2.5 text-slate-200 font-bold">${t.symbol}</td>
+                                <td class="py-2.5 ${dirClass} font-bold">${dirText}</td>
+                                <td class="py-2.5 text-indigo-400 font-semibold">VADELİ 5x</td>
+                                <td class="py-2.5 font-mono">${t.entry_price ? t.entry_price.toFixed(4) : '0'}</td>
+                                <td class="py-2.5 font-mono">${t.exit_price ? t.exit_price.toFixed(4) : '-'}</td>
+                                <td class="py-2.5 font-mono">${t.amount ? t.amount.toFixed(2) : '0'}</td>
+                                <td class="py-2.5 font-mono font-bold ${pnlColor}">${t.pnl !== null ? t.pnl.toFixed(2) : '-'}</td>
+                                <td class="py-2.5">
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase ${statusClass}">${statusTrText}</span>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                } else {
+                    tradesTable.innerHTML = `<tr><td colspan="9" class="py-4 text-center text-slate-500">Henüz gerçekleşmiş bir işlem bulunmuyor.</td></tr>`;
+                }
+
+                // Fetch Strategies
+                const stratRes = await fetch('/api/strategies');
+                const strategies = await stratRes.json();
+                const stratList = document.getElementById('strategies-list');
+                stratList.innerHTML = '';
+                if (strategies && strategies.length > 0) {
+                    strategies.forEach(s => {
+                        stratList.innerHTML += `
+                            <div class="p-3 bg-slate-950/40 rounded-xl border border-slate-800/60 hover:bg-slate-900 transition">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm font-bold text-indigo-400">${s.strategy_name}</span>
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold ${s.is_active ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/15 text-red-400'}">
+                                        ${s.is_active ? 'AKTİF' : 'PASİF'}
+                                    </span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2 mt-2 text-[11px] text-slate-400">
+                                    <div>Öncelik: <span class="text-slate-200 font-bold">${s.priority.toFixed(2)}</span></div>
+                                    <div>Win Rate: <span class="text-slate-200 font-bold">${(s.win_rate * 100).toFixed(1)}%</span></div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                } else {
+                    stratList.innerHTML = `<div class="p-3 text-center text-slate-500 text-xs">Strateji bulunmuyor.</div>`;
+                }
+
+            } catch (err) {
+                console.error("Error loading static data:", err);
+            }
+        }
+
+        // Initialize Performance Chart with starting $100
+        const ctx = document.getElementById('performanceChart').getContext('2d');
+        const performanceChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Start', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6'],
+                datasets: [{
+                    label: 'Portföy Değeri (USDT)',
+                    data: [100, 100, 100, 100, 100, 100, 100],
+                    borderColor: '#6366f1',
+                    borderWidth: 2,
+                    backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            color: '#1e293b'
+                        },
+                        ticks: {
+                            color: '#94a3b8'
+                        }
+                    },
+                    y: {
+                        grid: {
+                            color: '#1e293b'
+                        },
+                        ticks: {
+                            color: '#94a3b8'
+                        }
+                    }
+                }
+            }
+        });
+
+        function updateChart(newBalance) {
+            performanceChart.data.datasets[0].data.push(newBalance);
+            if (performanceChart.data.datasets[0].data.length > 10) {
+                performanceChart.data.datasets[0].data.shift();
+            }
+            const nextLabel = 'T' + performanceChart.data.datasets[0].data.length;
+            performanceChart.data.labels.push(nextLabel);
+            if (performanceChart.data.labels.length > 10) {
+                performanceChart.data.labels.shift();
+            }
+            performanceChart.update();
+        }
+
+        function connectWS() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUri = `${protocol}//${window.location.host}/ws`;
+            const ws = new WebSocket(wsUri);
+
+            const indicator = document.getElementById('ws-indicator');
+            const statusText = document.getElementById('ws-text');
+
+            ws.onopen = () => {
+                indicator.className = 'relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500';
+                statusText.innerText = 'Bağlandı';
+                statusText.className = 'text-xs font-semibold text-emerald-400';
+                appendLiveLog({
+                    timestamp: new Date().toISOString(),
+                    level: 'INFO',
+                    department: 'SYSTEM',
+                    message: 'Successfully connected to COS live server WebSocket feed.'
+                });
+                loadStaticData();
+            };
+
+            ws.onmessage = (event) => {
+                const msg = JSON.parse(event.data);
+                if (msg.event === 'log_received') {
+                    appendLiveLog(msg.data);
+
+                    if (msg.data.type === 'trade' || msg.data.type === 'portfolio' || msg.data.type === 'strategy' || msg.data.type === 'learning') {
+                        loadStaticData();
+
+                        if (msg.data.type === 'portfolio') {
+                            setTimeout(() => {
+                                fetch('/api/portfolio')
+                                    .then(res => res.json())
+                                    .then(ports => {
+                                        const usdtPort = ports.find(p => p.asset === 'USDT');
+                                        if (usdtPort) {
+                                            updateChart(usdtPort.balance);
+                                        }
+                                    });
+                            }, 500);
+                        }
+                    }
+                }
+            };
+
+            ws.onclose = () => {
+                indicator.className = 'relative inline-flex rounded-full h-3.5 w-3.5 bg-red-500';
+                statusText.innerText = 'Bağlantı Kesildi';
+                statusText.className = 'text-xs font-semibold text-slate-300';
+                appendLiveLog({
+                    timestamp: new Date().toISOString(),
+                    level: 'WARNING',
+                    department: 'SYSTEM',
+                    message: 'WebSocket disconnected. Retrying in 5 seconds...'
+                });
+                setTimeout(connectWS, 5000);
+            };
+
+            ws.onerror = (err) => {
+                console.error("WS Error:", err);
+                ws.close();
+            };
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadStaticData();
+            connectWS();
+            setInterval(loadStaticData, 5000);
+        });
+    </script>
+</body>
+</html>
