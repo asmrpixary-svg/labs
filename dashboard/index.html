@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Company Operating System (COS) Dashboard</title>
+    <title>COS - ŞİRKET İŞLETİM SİSTEMİ</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Chart.js CDN -->
@@ -54,24 +54,25 @@
     </header>
 
     <!-- Main Content Grid -->
-    <main class="flex-1 p-6 flex flex-col space-y-6">
+    <main class="p-6 flex flex-col space-y-6 flex-1">
 
         <!-- TOP ROW: Recent Live Trades and Live Performance Chart (User requested this at the very top!) -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
             <!-- Son Canlı İşlemler (Recent Live Trades) - Spans 2 cols -->
-            <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg flex flex-col min-h-[300px]">
-                <h3 class="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4"><i class="fa-solid fa-arrow-trend-up mr-2 text-emerald-400"></i>SON CANLI İŞLEMLER</h3>
+            <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg flex flex-col min-h-[350px]">
+                <h3 class="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4"><i class="fa-solid fa-arrow-trend-up mr-2 text-emerald-400"></i>SON CANLI İŞLEMLER (VADELİ / FUTURES SİNYAL ALGORİTMALARI)</h3>
                 <div class="flex-1 overflow-y-auto pr-1">
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="text-xs text-slate-500 uppercase font-extrabold border-b border-slate-800">
                                 <th class="pb-2">ID</th>
                                 <th class="pb-2">SEMBOL</th>
-                                <th class="pb-2">DIR</th>
+                                <th class="pb-2">YÖN</th>
+                                <th class="pb-2">TÜR</th>
                                 <th class="pb-2">GİRİŞ</th>
                                 <th class="pb-2">ÇIKIŞ</th>
-                                <th class="pb-2">MİKTAR</th>
+                                <th class="pb-2">MİKTAR (USDT)</th>
                                 <th class="pb-2">KAR VE ZARAR</th>
                                 <th class="pb-2">DURUM</th>
                             </tr>
@@ -79,7 +80,7 @@
                         <tbody id="trades-table" class="text-xs font-mono divide-y divide-slate-800/50">
                             <!-- Dynamic -->
                             <tr>
-                                <td colspan="8" class="py-4 text-center text-slate-500">Henüz gerçekleşmiş bir işlem bulunmuyor.</td>
+                                <td colspan="9" class="py-4 text-center text-slate-500">Henüz gerçekleşmiş bir işlem bulunmuyor.</td>
                             </tr>
                         </tbody>
                     </table>
@@ -87,9 +88,9 @@
             </div>
 
             <!-- Canlı Performans Tablosu (Live Performance Chart) - Spans 1 col -->
-            <div class="lg:col-span-1 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg flex flex-col min-h-[300px]">
+            <div class="lg:col-span-1 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg flex flex-col min-h-[350px]">
                 <h3 class="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4"><i class="fa-solid fa-chart-line mr-2 text-indigo-400"></i>CANLI PERFORMANS TABLOSU</h3>
-                <div class="relative w-full flex-1 min-h-[200px]">
+                <div class="relative w-full flex-1 min-h-[220px]">
                     <canvas id="performanceChart"></canvas>
                 </div>
             </div>
@@ -110,7 +111,7 @@
                     <div class="space-y-4">
                         <div>
                             <span class="text-xs text-slate-400">USDT Bakiyesi</span>
-                            <div class="text-3xl font-black text-slate-50 font-mono tracking-tight" id="usdt-balance">$10,000.00</div>
+                            <div class="text-3xl font-black text-slate-50 font-mono tracking-tight" id="usdt-balance">$100.00</div>
                         </div>
                         <div class="grid grid-cols-2 gap-4 pt-2 border-t border-slate-800">
                             <div>
@@ -119,7 +120,7 @@
                             </div>
                             <div>
                                 <span class="text-xs text-slate-400">Serbest Marjin</span>
-                                <div class="text-base font-bold text-emerald-400 font-mono" id="usdt-free">$10,000.00</div>
+                                <div class="text-base font-bold text-emerald-400 font-mono" id="usdt-free">$100.00</div>
                             </div>
                         </div>
                     </div>
@@ -147,7 +148,7 @@
                 </div>
                 <!-- Console -->
                 <div id="logs-console" class="flex-1 bg-slate-950 rounded-xl p-4 font-mono text-xs overflow-y-auto h-[320px] border border-slate-800 space-y-2 select-text">
-                    <div class="text-slate-500">[SYSTEM] Sistem başlatıldı. Olayların akması bekleniyor...</div>
+                    <div class="text-slate-500">[SYSTEM] Sistem başlatıldı. Canlı veri ve WebSocket bekleniyor...</div>
                 </div>
             </div>
 
@@ -168,7 +169,7 @@
 
     <!-- Footer -->
     <footer class="border-t border-slate-800 py-3 px-6 bg-slate-950/80 text-center text-xs text-slate-500">
-        Şirket İşletim Sistemi (COS) &bull; Modüler, Temiz Mimari ve Sinyal Onay Algoritmaları ile Güçlendirilmiştir.
+        Şirket İşletim Sistemi (COS) &bull; Canlı Binance ABD REST API Fiyat Akışları ve Futures Entegrasyonu ile Güçlendirilmiştir.
     </footer>
 
     <!-- Dashboard JavaScript logic -->
@@ -284,8 +285,9 @@
                                 <td class="py-2.5 text-slate-400">#${t.id}</td>
                                 <td class="py-2.5 text-slate-200 font-bold">${t.symbol}</td>
                                 <td class="py-2.5 ${dirClass} font-bold">${dirText}</td>
-                                <td class="py-2.5 font-mono">${t.entry_price ? t.entry_price.toFixed(2) : '0'}</td>
-                                <td class="py-2.5 font-mono">${t.exit_price ? t.exit_price.toFixed(2) : '-'}</td>
+                                <td class="py-2.5 text-indigo-400 font-semibold">VADELİ 5x</td>
+                                <td class="py-2.5 font-mono">${t.entry_price ? t.entry_price.toFixed(4) : '0'}</td>
+                                <td class="py-2.5 font-mono">${t.exit_price ? t.exit_price.toFixed(4) : '-'}</td>
                                 <td class="py-2.5 font-mono">${t.amount ? t.amount.toFixed(2) : '0'}</td>
                                 <td class="py-2.5 font-mono font-bold ${pnlColor}">${t.pnl !== null ? t.pnl.toFixed(2) : '-'}</td>
                                 <td class="py-2.5">
@@ -295,7 +297,7 @@
                         `;
                     });
                 } else {
-                    tradesTable.innerHTML = `<tr><td colspan="8" class="py-4 text-center text-slate-500">Henüz gerçekleşmiş bir işlem bulunmuyor.</td></tr>`;
+                    tradesTable.innerHTML = `<tr><td colspan="9" class="py-4 text-center text-slate-500">Henüz gerçekleşmiş bir işlem bulunmuyor.</td></tr>`;
                 }
 
                 // Fetch Strategies
@@ -329,7 +331,7 @@
             }
         }
 
-        // Initialize Performance Chart
+        // Initialize Performance Chart with starting $100
         const ctx = document.getElementById('performanceChart').getContext('2d');
         const performanceChart = new Chart(ctx, {
             type: 'line',
@@ -337,7 +339,7 @@
                 labels: ['Start', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6'],
                 datasets: [{
                     label: 'Portföy Değeri (USDT)',
-                    data: [10000, 10000, 10000, 10000, 10000, 10000, 10000],
+                    data: [100, 100, 100, 100, 100, 100, 100],
                     borderColor: '#6366f1',
                     borderWidth: 2,
                     backgroundColor: 'rgba(99, 102, 241, 0.1)',

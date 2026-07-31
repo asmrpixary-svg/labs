@@ -583,9 +583,9 @@ class RiskDepartment(BaseDepartment):
         if not row:
             cursor.execute(\"\"\"
                 INSERT INTO portfolios (asset, balance, allocated, timestamp)
-                VALUES ('USDT', 10000.0, 0.0, ?)
+                VALUES ('USDT', 100.0, 0.0, ?)
             \"\"\", (timestamp,))
-            balance, allocated = 10000.0, 0.0
+            balance, allocated = 100.0, 0.0
         else:
             balance, allocated = row[0], row[1]
         max_risk_pct = 0.05
