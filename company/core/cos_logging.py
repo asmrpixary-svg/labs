@@ -24,8 +24,10 @@ class DepartmentLogger:
         timestamp = datetime.datetime.utcnow().isoformat()
         getattr(self.logger, level.lower(), self.logger.info)(message)
 
+        conn = None
         try:
-            conn = sqlite3.connect(self.db_path, timeout=30.0)
+            # Using timeout=1.0 for logs to prevent any database blocks from delaying the Event Bus!
+            conn = sqlite3.connect(self.db_path, timeout=1.0)
             conn.execute("PRAGMA journal_mode=WAL;")
             cursor = conn.cursor()
             cursor.execute("""
@@ -33,9 +35,14 @@ class DepartmentLogger:
                 VALUES (?, ?, ?, ?, ?)
             """, (self.department_name, level.upper(), message, log_type, timestamp))
             conn.commit()
-            conn.close()
         except Exception as e:
             self.logger.warning(f"Failed to persist log to DB: {e}")
+        finally:
+            if conn:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
 
         log_payload = {
             "timestamp": timestamp,

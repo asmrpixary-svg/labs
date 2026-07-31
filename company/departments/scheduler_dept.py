@@ -29,8 +29,8 @@ class SchedulerDepartment(BaseDepartment):
                         VALUES ('DailyCleanup', 86400, ?, ?)
                     """, (timestamp, timestamp))
                     conn.commit()
-                self.logger.info("Scheduler checked active jobs.", log_type="scheduler")
                 conn.close()
+                self.logger.info("Scheduler checked active jobs.", log_type="scheduler")
                 await asyncio.sleep(20)
         except asyncio.CancelledError:
             pass
